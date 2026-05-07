@@ -96,6 +96,9 @@ Page({
    * @description 根据关键词过滤匹配的服务项
    */
   doSearch: function (keyword) {
+    if (typeof keyword !== 'string') {
+      keyword = '';
+    }
     const searchWord = (keyword || this.data.searchKeyword).trim().toLowerCase();
     
     if (!searchWord) {
