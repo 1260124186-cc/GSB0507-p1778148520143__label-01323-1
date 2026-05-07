@@ -3,6 +3,7 @@
  * @description 校园服务小程序首页，展示轮播图、快捷入口和校园资讯
  */
 const app = getApp();
+const { addSearchHistory, getSearchHistory, removeSearchHistory, clearSearchHistory } = require('../../utils/util.js');
 
 Page({
   /**
@@ -11,6 +12,8 @@ Page({
   data: {
     // 搜索关键词
     searchKeyword: '',
+    showSearchHistory: false,
+    searchHistory: [],
 
     // 轮播图数据（使用本地校园场景高清图片）
     bannerList: [
@@ -76,14 +79,14 @@ Page({
    * 生命周期函数--监听页面加载
    */
   onLoad: function () {
-    // 延迟设置加载完成，触发入场动画
     setTimeout(() => {
       this.setData({ pageLoaded: true });
     }, 100);
 
-    // 初始化预览图片数组
     const previewImages = this.data.bannerList.map(item => item.imageUrl);
     this.setData({ previewImages });
+
+    this.setData({ searchHistory: getSearchHistory() });
   },
 
   /**
@@ -130,6 +133,42 @@ Page({
     });
   },
 
+  onSearchFocus: function () {
+    this.setData({
+      showSearchHistory: true,
+      searchHistory: getSearchHistory()
+    });
+  },
+
+  onSearchBlur: function () {
+    setTimeout(() => {
+      this.setData({ showSearchHistory: false });
+    }, 150);
+  },
+
+  onHistoryTap: function (e) {
+    const keyword = e.currentTarget.dataset.keyword;
+    this.setData({
+      searchKeyword: keyword,
+      showSearchHistory: false
+    });
+    app.globalData.searchKeyword = keyword;
+    wx.switchTab({
+      url: '/pages/service/service'
+    });
+  },
+
+  onDeleteHistory: function (e) {
+    const keyword = e.currentTarget.dataset.keyword;
+    const history = removeSearchHistory(keyword);
+    this.setData({ searchHistory: history });
+  },
+
+  onClearHistory: function () {
+    const history = clearSearchHistory();
+    this.setData({ searchHistory: history });
+  },
+
   /**
    * 执行搜索
    * @description 根据关键词搜索校园服务
@@ -144,10 +183,14 @@ Page({
       return;
     }
 
-    // 先设置搜索关键词，再跳转
+    const history = addSearchHistory(keyword);
+    this.setData({
+      searchHistory: history,
+      showSearchHistory: false
+    });
+
     app.globalData.searchKeyword = keyword;
     
-    // 跳转到服务页
     wx.switchTab({
       url: '/pages/service/service'
     });

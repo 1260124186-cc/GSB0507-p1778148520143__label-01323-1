@@ -100,6 +100,48 @@ const throttle = (fn, interval = 300) => {
   };
 };
 
+const SEARCH_HISTORY_KEY = 'searchHistory';
+const MAX_HISTORY_COUNT = 15;
+
+const getSearchHistory = () => {
+  try {
+    return wx.getStorageSync(SEARCH_HISTORY_KEY) || [];
+  } catch (e) {
+    return [];
+  }
+};
+
+const addSearchHistory = (keyword) => {
+  if (!keyword || !keyword.trim()) return [];
+  const trimmed = keyword.trim();
+  let history = getSearchHistory();
+  history = history.filter(item => item !== trimmed);
+  history.unshift(trimmed);
+  if (history.length > MAX_HISTORY_COUNT) {
+    history = history.slice(0, MAX_HISTORY_COUNT);
+  }
+  try {
+    wx.setStorageSync(SEARCH_HISTORY_KEY, history);
+  } catch (e) {}
+  return history;
+};
+
+const removeSearchHistory = (keyword) => {
+  let history = getSearchHistory();
+  history = history.filter(item => item !== keyword);
+  try {
+    wx.setStorageSync(SEARCH_HISTORY_KEY, history);
+  } catch (e) {}
+  return history;
+};
+
+const clearSearchHistory = () => {
+  try {
+    wx.removeStorageSync(SEARCH_HISTORY_KEY);
+  } catch (e) {}
+  return [];
+};
+
 module.exports = {
   formatDate,
   validatePhone,
@@ -107,5 +149,9 @@ module.exports = {
   hideLoading,
   showToast,
   debounce,
-  throttle
+  throttle,
+  getSearchHistory,
+  addSearchHistory,
+  removeSearchHistory,
+  clearSearchHistory
 };

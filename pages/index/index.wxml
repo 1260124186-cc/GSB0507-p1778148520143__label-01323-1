@@ -14,8 +14,22 @@
         value="{{searchKeyword}}"
         bindinput="onSearchInput"
         bindconfirm="onSearch"
+        bindfocus="onSearchFocus"
+        bindblur="onSearchBlur"
       />
       <view class="search-btn" bindtap="onSearch">搜索</view>
+    </view>
+    <view class="search-history-panel" wx:if="{{showSearchHistory && searchHistory.length > 0}}">
+      <view class="search-history-header">
+        <text class="search-history-title">搜索历史</text>
+        <text class="search-history-clear" bindtap="onClearHistory">清空</text>
+      </view>
+      <view class="search-history-list">
+        <view class="search-history-item" wx:for="{{searchHistory}}" wx:key="*this">
+          <text class="search-history-keyword" bindtap="onHistoryTap" data-keyword="{{item}}">{{item}}</text>
+          <text class="search-history-delete" bindtap="onDeleteHistory" data-keyword="{{item}}">✕</text>
+        </view>
+      </view>
     </view>
   </view>
 
