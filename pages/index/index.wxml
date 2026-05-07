@@ -7,21 +7,48 @@
   <view class="search-container {{pageLoaded ? 'fade-in' : ''}}">
     <view class="search-bar">
       <text class="search-icon-emoji">🔍</text>
-      <input 
-        class="search-input" 
-        placeholder="搜索校园服务" 
+      <input
+        class="search-input"
+        placeholder="搜索校园服务"
         placeholder-class="search-placeholder"
         value="{{searchKeyword}}"
         bindinput="onSearchInput"
         bindconfirm="onSearch"
+        bindfocus="onSearchFocus"
+        bindblur="onSearchBlur"
       />
       <view class="search-btn" bindtap="onSearch">搜索</view>
+    </view>
+
+    <!-- 历史搜索记录 -->
+    <view class="search-history-panel" wx:if="{{showSearchHistory && searchHistory.length > 0}}">
+      <view class="history-header">
+        <text class="history-title">历史搜索</text>
+        <text class="history-clear" bindtap="onClearAllHistory">清空</text>
+      </view>
+      <view class="history-list">
+        <view
+          class="history-item"
+          wx:for="{{searchHistory}}"
+          wx:key="*this"
+          bindtap="onHistoryItemTap"
+          data-keyword="{{item}}"
+        >
+          <text class="history-icon">🕐</text>
+          <text class="history-text">{{item}}</text>
+          <text
+            class="history-delete"
+            catchtap="onDeleteHistoryItem"
+            data-keyword="{{item}}"
+          >✕</text>
+        </view>
+      </view>
     </view>
   </view>
 
   <!-- 轮播图区域 - 媒体展示功能 -->
   <view class="banner-section {{pageLoaded ? 'fade-in delay-1' : ''}}">
-    <swiper 
+    <swiper
       class="banner-swiper"
       indicator-dots="{{true}}"
       indicator-color="rgba(255,255,255,0.5)"
@@ -32,15 +59,15 @@
       circular="{{true}}"
       bindchange="onBannerChange"
     >
-      <swiper-item 
-        wx:for="{{bannerList}}" 
+      <swiper-item
+        wx:for="{{bannerList}}"
         wx:key="id"
         bindtap="onBannerTap"
         data-index="{{index}}"
       >
-        <image 
-          class="banner-image" 
-          src="{{item.imageUrl}}" 
+        <image
+          class="banner-image"
+          src="{{item.imageUrl}}"
           mode="aspectFill"
         ></image>
         <view class="banner-title">{{item.title}}</view>
@@ -55,9 +82,9 @@
   <view class="card quick-entry-card {{pageLoaded ? 'fade-in delay-2' : ''}}">
     <view class="card-title">快捷服务</view>
     <view class="quick-entry-grid">
-      <view 
-        class="entry-item" 
-        wx:for="{{quickEntries}}" 
+      <view
+        class="entry-item"
+        wx:for="{{quickEntries}}"
         wx:key="id"
         bindtap="onEntryTap"
         data-url="{{item.url}}"
@@ -74,9 +101,9 @@
   <view class="card news-card {{pageLoaded ? 'fade-in delay-3' : ''}}">
     <view class="card-title">校园资讯</view>
     <view class="news-list">
-      <view 
-        class="news-item" 
-        wx:for="{{newsList}}" 
+      <view
+        class="news-item"
+        wx:for="{{newsList}}"
         wx:key="id"
         bindtap="onNewsTap"
         data-id="{{item.id}}"

@@ -11,7 +11,7 @@ Page({
   data: {
     // 页面加载状态
     pageLoaded: false,
-    
+
     // 搜索相关
     searchKeyword: '',
     isSearching: false,
@@ -63,7 +63,7 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 });
     }
-    
+
     // 延迟检查搜索关键词，确保页面切换完成
     setTimeout(() => {
       if (app.globalData.searchKeyword) {
@@ -84,7 +84,7 @@ Page({
   onSearchInput: function (e) {
     const keyword = e.detail.value;
     this.setData({ searchKeyword: keyword });
-    
+
     if (!keyword.trim()) {
       this.setData({ isSearching: false, searchResults: [] });
     }
@@ -92,23 +92,32 @@ Page({
 
   /**
    * 执行搜索
-   * @param {String} keyword - 搜索关键词（可选，默认使用data中的）
+   * @param {String|Object} keyword - 搜索关键词或事件对象（可选，默认使用data中的）
    * @description 根据关键词过滤匹配的服务项
    */
   doSearch: function (keyword) {
-    const searchWord = (keyword || this.data.searchKeyword).trim().toLowerCase();
-    
+    let targetKeyword = keyword;
+
+    // 如果传入的是事件对象，使用 data 中的 searchKeyword
+    if (typeof targetKeyword !== 'string') {
+      targetKeyword = this.data.searchKeyword;
+    }
+
+    // 确保是字符串
+    targetKeyword = String(targetKeyword || '');
+    const searchWord = targetKeyword.trim().toLowerCase();
+
     if (!searchWord) {
       this.setData({ isSearching: false, searchResults: [] });
       return;
     }
-    
+
     // 从所有服务分类中筛选匹配的服务
     const allServices = [];
     this.data.serviceCategories.forEach(category => {
       category.services.forEach(service => {
         // 匹配服务名称或描述
-        if (service.name.toLowerCase().includes(searchWord) || 
+        if (service.name.toLowerCase().includes(searchWord) ||
             service.desc.toLowerCase().includes(searchWord)) {
           allServices.push({
             ...service,
@@ -117,12 +126,12 @@ Page({
         }
       });
     });
-    
+
     this.setData({
       isSearching: true,
       searchResults: allServices
     });
-    
+
     if (allServices.length === 0) {
       wx.showToast({
         title: '未找到相关服务',
@@ -150,7 +159,7 @@ Page({
   onServiceTap: function (e) {
     // 检查登录状态
     if (!app.checkLogin()) return;
-    
+
     const url = e.currentTarget.dataset.url;
     const name = e.currentTarget.dataset.name;
 
@@ -213,7 +222,7 @@ Page({
   submitLostForm: function () {
     // 检查登录状态
     if (!app.checkLogin()) return;
-    
+
     const { itemName, lostLocation, contactPhone, description } = this.data.lostFormData;
 
     // 表单验证
@@ -250,7 +259,7 @@ Page({
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const maskedPhone = contactPhone.substring(0, 3) + '****' + contactPhone.substring(7);
-      
+
       const newItem = {
         id: Date.now(),
         itemName: itemName,
@@ -259,7 +268,7 @@ Page({
         description: description || '暂无详细描述',
         contact: maskedPhone
       };
-      
+
       // 添加到全局数据中，用于同步到失物招领列表页面
       app.globalData.newLostItems = app.globalData.newLostItems || [];
       app.globalData.newLostItems.push(newItem);
@@ -283,7 +292,7 @@ Page({
             },
             locationIndex: null
           });
-          
+
           // 用户点击查看列表则跳转
           if (res.confirm) {
             wx.navigateTo({
