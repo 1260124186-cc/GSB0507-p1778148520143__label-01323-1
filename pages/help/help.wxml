@@ -1,0 +1,49 @@
+<!--
+  帮助中心 - help.wxml
+  常见问题解答和使用帮助
+-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header {{pageLoaded ? 'fade-in' : ''}}">
+    <text class="header-title">帮助中心</text>
+    <text class="header-subtitle">有问题？这里可能有答案</text>
+  </view>
+
+  <!-- FAQ列表 -->
+  <view class="faq-section {{pageLoaded ? 'fade-in delay-1' : ''}}">
+    <view class="section-title">常见问题</view>
+    
+    <view class="faq-list">
+      <view 
+        class="faq-item {{item.expanded ? 'expanded' : ''}}"
+        wx:for="{{faqList}}"
+        wx:key="id"
+      >
+        <view class="faq-question" bindtap="toggleFaq" data-id="{{item.id}}">
+          <text class="question-text">{{item.question}}</text>
+          <text class="expand-icon">{{item.expanded ? '−' : '+'}}</text>
+        </view>
+        <view class="faq-answer" wx:if="{{item.expanded}}">
+          <text>{{item.answer}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 联系客服 -->
+  <view class="contact-section {{pageLoaded ? 'fade-in delay-2' : ''}}">
+    <view class="section-title">没找到答案？</view>
+    <view class="contact-card" bindtap="contactService">
+      <view class="contact-info">
+        <text class="contact-title">联系客服</text>
+        <text class="contact-desc">工作日 9:00-17:00 在线解答</text>
+      </view>
+      <text class="contact-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 使用提示 -->
+  <view class="tips {{pageLoaded ? 'fade-in delay-3' : ''}}">
+    <text>💡 提示：点击问题可展开查看详细解答</text>
+  </view>
+</view>

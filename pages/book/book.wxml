@@ -1,0 +1,85 @@
+<!--
+  图书借阅 - book.wxml
+  图书搜索和借阅功能
+-->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-section {{pageLoaded ? 'fade-in' : ''}}">
+    <view class="search-bar">
+      <text class="search-icon-emoji">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索书名或作者"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+      />
+    </view>
+  </view>
+
+  <!-- 图书列表 -->
+  <view class="book-section {{pageLoaded ? 'fade-in delay-1' : ''}}">
+    <view class="section-header">
+      <text class="section-title">馆藏图书</text>
+      <text class="book-count">共{{filteredBooks.length}}本</text>
+    </view>
+
+    <view class="book-list">
+      <view 
+        class="book-item"
+        wx:for="{{filteredBooks}}"
+        wx:key="id"
+      >
+        <!-- 自定义图书封面 -->
+        <view class="book-cover" style="background-color: {{item.coverColor}};">
+          <text class="cover-text">{{item.coverText}}</text>
+          <text class="cover-icon">📖</text>
+        </view>
+        <view class="book-info">
+          <text class="book-title">{{item.title}}</text>
+          <text class="book-meta">{{item.author}} / {{item.publisher}}</text>
+          <text class="book-location">📍 {{item.location}}</text>
+          <view class="book-bottom">
+            <view class="book-status {{item.status}}">
+              <text wx:if="{{item.status === 'available'}}">可借</text>
+              <text wx:elif="{{item.status === 'myBorrowed'}}">已借阅</text>
+              <text wx:elif="{{item.status === 'reserved'}}">已预约</text>
+              <text wx:else>已借出</text>
+            </view>
+            <view 
+              wx:if="{{item.status === 'available'}}"
+              class="borrow-btn"
+              bindtap="borrowBook"
+              data-id="{{item.id}}"
+            >借阅</view>
+            <view 
+              wx:elif="{{item.status === 'borrowed'}}"
+              class="borrow-btn reserve"
+              bindtap="borrowBook"
+              data-id="{{item.id}}"
+            >预约</view>
+            <view 
+              wx:elif="{{item.status === 'myBorrowed'}}"
+              class="borrow-btn disabled"
+            >已借</view>
+            <view 
+              wx:elif="{{item.status === 'reserved'}}"
+              class="borrow-btn disabled reserved"
+            >已约</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{filteredBooks.length === 0}}">
+        <text class="empty-icon">📚</text>
+        <text class="empty-text">未找到相关图书</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 借阅须知 -->
+  <view class="notice {{pageLoaded ? 'fade-in delay-2' : ''}}">
+    <text class="notice-title">📖 借阅须知</text>
+    <text class="notice-text">每人最多借阅5本，借期30天，可续借1次</text>
+  </view>
+</view>

@@ -1,0 +1,172 @@
+<!--
+  服务页 - service.wxml
+  包含：搜索栏、服务分类入口、失物招领表单
+-->
+<view class="container">
+  <!-- 页面标题和搜索栏 -->
+  <view class="page-header {{pageLoaded ? 'fade-in' : ''}}">
+    <text class="header-title">校园服务中心</text>
+    <text class="header-subtitle">一站式校园生活服务平台</text>
+    
+    <!-- 搜索栏 -->
+    <view class="search-bar-wrap">
+      <view class="search-bar">
+        <text class="search-icon">🔍</text>
+        <input 
+          class="search-input" 
+          placeholder="搜索校园服务"
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="doSearch"
+        />
+        <view wx:if="{{searchKeyword}}" class="clear-btn" bindtap="clearSearch">✕</view>
+        <view class="search-btn" bindtap="doSearch">搜索</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果区域 -->
+  <view wx:if="{{isSearching}}" class="search-results {{pageLoaded ? 'fade-in delay-1' : ''}}">
+    <view class="card">
+      <view class="card-title">搜索结果（{{searchResults.length}}）</view>
+      <view wx:if="{{searchResults.length > 0}}" class="service-grid">
+        <view 
+          class="service-item"
+          wx:for="{{searchResults}}"
+          wx:key="id"
+          bindtap="onServiceTap"
+          data-url="{{item.url}}"
+          data-name="{{item.name}}"
+        >
+          <view class="service-icon-wrap">
+            <text class="service-emoji">{{item.emoji}}</text>
+          </view>
+          <view class="service-info">
+            <text class="service-name">{{item.name}}</text>
+            <text class="service-desc">{{item.desc}}</text>
+          </view>
+          <view class="service-arrow">
+            <text class="arrow-icon">›</text>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-result">
+        <text class="empty-icon">🔍</text>
+        <text class="empty-text">未找到"{{searchKeyword}}"相关服务</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 服务分类列表（非搜索状态显示） -->
+  <view wx:if="{{!isSearching}}" class="service-section {{pageLoaded ? 'fade-in delay-1' : ''}}">
+    <block wx:for="{{serviceCategories}}" wx:key="id">
+      <view class="card service-category-card">
+        <view class="card-title">{{item.name}}</view>
+        <view class="service-grid">
+          <view
+            class="service-item"
+            wx:for="{{item.services}}"
+            wx:for-item="service"
+            wx:key="id"
+            bindtap="onServiceTap"
+            data-url="{{service.url}}"
+            data-name="{{service.name}}"
+          >
+            <view class="service-icon-wrap">
+              <text class="service-emoji">{{service.emoji}}</text>
+            </view>
+            <view class="service-info">
+              <text class="service-name">{{service.name}}</text>
+              <text class="service-desc">{{service.desc}}</text>
+            </view>
+            <view class="service-arrow">
+              <text class="arrow-icon">›</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 失物招领发布表单（题目要求：在服务页中设置表单） -->
+  <view wx:if="{{!isSearching}}" class="card form-card {{pageLoaded ? 'fade-in delay-2' : ''}}">
+    <view class="card-title">失物招领发布</view>
+    <view class="form-subtitle">填写信息，帮助失物尽快找到主人</view>
+
+    <!-- 表单内容 -->
+    <view class="form-content">
+      <!-- 物品名称 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>物品名称
+        </view>
+        <input
+          class="form-input"
+          placeholder="请输入丢失物品名称"
+          value="{{lostFormData.itemName}}"
+          bindinput="onItemNameInput"
+        />
+      </view>
+
+      <!-- 丢失地点 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>丢失地点
+        </view>
+        <picker
+          mode="selector"
+          range="{{locationOptions}}"
+          value="{{locationIndex}}"
+          bindchange="onLocationChange"
+        >
+          <view class="form-picker {{locationIndex !== null ? 'selected' : ''}}">
+            <text>{{locationIndex !== null ? locationOptions[locationIndex] : '请选择丢失地点'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 联系电话 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>联系电话
+        </view>
+        <input
+          class="form-input"
+          type="number"
+          maxlength="11"
+          placeholder="请输入您的联系电话"
+          value="{{lostFormData.contactPhone}}"
+          bindinput="onPhoneInput"
+        />
+      </view>
+
+      <!-- 详细描述 -->
+      <view class="form-item">
+        <view class="form-label">详细描述</view>
+        <textarea
+          class="form-textarea"
+          placeholder="请描述物品特征、丢失时间等信息（选填）"
+          value="{{lostFormData.description}}"
+          bindinput="onDescInput"
+          maxlength="200"
+        ></textarea>
+        <view class="textarea-count">{{lostFormData.description.length}}/200</view>
+      </view>
+
+      <!-- 提交按钮 -->
+      <view class="form-buttons">
+        <button class="btn-reset" bindtap="resetForm">重置</button>
+        <button
+          class="btn-submit {{isSubmitting ? 'loading' : ''}}"
+          bindtap="submitLostForm"
+          disabled="{{isSubmitting}}"
+        >
+          <view wx:if="{{isSubmitting}}" class="loading-spinner"></view>
+          <text>{{isSubmitting ? '提交中...' : '立即发布'}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+</view>

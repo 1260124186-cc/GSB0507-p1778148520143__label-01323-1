@@ -1,0 +1,97 @@
+<!--
+  首页 - index.wxml
+  包含：搜索栏、轮播图、快捷入口、校园资讯
+-->
+<view class="container">
+  <!-- 顶部搜索栏 -->
+  <view class="search-container {{pageLoaded ? 'fade-in' : ''}}">
+    <view class="search-bar">
+      <text class="search-icon-emoji">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索校园服务" 
+        placeholder-class="search-placeholder"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearch"
+      />
+      <view class="search-btn" bindtap="onSearch">搜索</view>
+    </view>
+  </view>
+
+  <!-- 轮播图区域 - 媒体展示功能 -->
+  <view class="banner-section {{pageLoaded ? 'fade-in delay-1' : ''}}">
+    <swiper 
+      class="banner-swiper"
+      indicator-dots="{{true}}"
+      indicator-color="rgba(255,255,255,0.5)"
+      indicator-active-color="#ffffff"
+      autoplay="{{true}}"
+      interval="{{4000}}"
+      duration="{{500}}"
+      circular="{{true}}"
+      bindchange="onBannerChange"
+    >
+      <swiper-item 
+        wx:for="{{bannerList}}" 
+        wx:key="id"
+        bindtap="onBannerTap"
+        data-index="{{index}}"
+      >
+        <image 
+          class="banner-image" 
+          src="{{item.imageUrl}}" 
+          mode="aspectFill"
+        ></image>
+        <view class="banner-title">{{item.title}}</view>
+      </swiper-item>
+    </swiper>
+    <view class="banner-indicator">
+      <text class="indicator-text">{{currentBannerIndex + 1}}/{{bannerList.length}}</text>
+    </view>
+  </view>
+
+  <!-- 快捷功能入口 -->
+  <view class="card quick-entry-card {{pageLoaded ? 'fade-in delay-2' : ''}}">
+    <view class="card-title">快捷服务</view>
+    <view class="quick-entry-grid">
+      <view 
+        class="entry-item" 
+        wx:for="{{quickEntries}}" 
+        wx:key="id"
+        bindtap="onEntryTap"
+        data-url="{{item.url}}"
+      >
+        <view class="entry-icon-wrap">
+          <text class="entry-emoji">{{item.emoji}}</text>
+        </view>
+        <text class="entry-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 校园资讯 -->
+  <view class="card news-card {{pageLoaded ? 'fade-in delay-3' : ''}}">
+    <view class="card-title">校园资讯</view>
+    <view class="news-list">
+      <view 
+        class="news-item" 
+        wx:for="{{newsList}}" 
+        wx:key="id"
+        bindtap="onNewsTap"
+        data-id="{{item.id}}"
+      >
+        <view class="news-content">
+          <view class="news-type-tag">{{item.type}}</view>
+          <text class="news-title">{{item.title}}</text>
+        </view>
+        <text class="news-date">{{item.date}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="footer-tip {{pageLoaded ? 'fade-in delay-4' : ''}}">
+    <text>— 更多服务尽在服务页 —</text>
+  </view>
+</view>

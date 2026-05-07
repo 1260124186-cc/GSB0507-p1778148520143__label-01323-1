@@ -1,0 +1,10 @@
+图片资源占位文件
+
+请根据 README.md 说明添加以下图片资源：
+
+TabBar图标（必需）:
+- icon-home.png / icon-home-active.png
+- icon-service.png / icon-service-active.png  
+- icon-mine.png / icon-mine-active.png
+
+建议从 iconfont.cn 下载简约风格图标

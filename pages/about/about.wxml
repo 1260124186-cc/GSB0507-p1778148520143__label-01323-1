@@ -1,0 +1,55 @@
+<!--
+  关于我们 - about.wxml
+  展示小程序介绍和团队信息
+-->
+<view class="container">
+  <!-- Logo和版本 -->
+  <view class="header-section {{pageLoaded ? 'fade-in' : ''}}">
+    <view class="logo-wrap">
+      <text class="logo-emoji">🎓</text>
+    </view>
+    <text class="app-name">校园服务</text>
+    <text class="app-version">Version {{version}}</text>
+  </view>
+
+  <!-- 应用介绍 -->
+  <view class="card intro-card {{pageLoaded ? 'fade-in delay-1' : ''}}">
+    <view class="card-title">应用简介</view>
+    <text class="intro-text">
+      校园服务小程序是一款专为高校师生打造的综合服务平台，整合图书借阅、报修申请、失物招领等多项校园服务，让校园生活更加便捷高效。
+    </text>
+  </view>
+
+  <!-- 功能特色 -->
+  <view class="card features-card {{pageLoaded ? 'fade-in delay-2' : ''}}">
+    <view class="card-title">功能特色</view>
+    <view class="features-grid">
+      <view class="feature-item" wx:for="{{features}}" wx:key="title">
+        <text class="feature-icon">{{item.icon}}</text>
+        <view class="feature-info">
+          <text class="feature-title">{{item.title}}</text>
+          <text class="feature-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 团队信息 -->
+  <view class="card team-card {{pageLoaded ? 'fade-in delay-3' : ''}}">
+    <view class="card-title">开发团队</view>
+    <view class="team-info">
+      <text class="team-name">{{teamInfo.name}}</text>
+      <text class="team-desc">{{teamInfo.description}}</text>
+      <view class="contact-row" bindtap="copyEmail">
+        <text class="contact-label">联系邮箱：</text>
+        <text class="contact-value">{{teamInfo.email}}</text>
+        <text class="copy-hint">点击复制</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 版权信息 -->
+  <view class="footer {{pageLoaded ? 'fade-in delay-4' : ''}}">
+    <text>© 2024 校园服务团队 版权所有</text>
+  </view>
+</view>

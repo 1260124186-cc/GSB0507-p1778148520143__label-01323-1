@@ -1,0 +1,74 @@
+<!--
+  失物招领 - lostfound.wxml
+  失物招领信息展示
+-->
+<view class="container">
+  <!-- Tab切换 -->
+  <view class="tab-bar">
+    <view 
+      class="tab-item {{currentTab === 0 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="{{0}}"
+    >
+      <text>寻物启事</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 1 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="{{1}}"
+    >
+      <text>失物招领</text>
+    </view>
+  </view>
+
+  <!-- 寻物启事列表 -->
+  <view class="list-section" wx:if="{{currentTab === 0}}">
+    <view class="item-card" wx:for="{{lostList}}" wx:key="id" bindtap="viewDetail" data-id="{{item.id}}" data-type="lost">
+      <view class="item-header">
+        <view class="item-tag lost">寻物</view>
+        <text class="item-date">{{item.date}}</text>
+      </view>
+      <view class="item-content">
+        <text class="item-name">{{item.itemName}}</text>
+        <text class="item-location">📍 丢失地点：{{item.location}}</text>
+        <text class="item-desc">{{item.description}}</text>
+      </view>
+      <view class="item-footer">
+        <text class="item-contact">联系方式：{{item.contact}}</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{lostList.length === 0}}">
+      <text class="empty-icon">🔍</text>
+      <text class="empty-text">暂无寻物启事</text>
+    </view>
+  </view>
+
+  <!-- 失物招领列表 -->
+  <view class="list-section" wx:if="{{currentTab === 1}}">
+    <view class="item-card" wx:for="{{foundList}}" wx:key="id" bindtap="viewDetail" data-id="{{item.id}}" data-type="found">
+      <view class="item-header">
+        <view class="item-tag found">招领</view>
+        <text class="item-date">{{item.date}}</text>
+      </view>
+      <view class="item-content">
+        <text class="item-name">{{item.itemName}}</text>
+        <text class="item-location">📍 拾取地点：{{item.location}}</text>
+        <text class="item-desc">{{item.description}}</text>
+      </view>
+      <view class="item-footer">
+        <text class="item-contact">联系方式：{{item.contact}}</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{foundList.length === 0}}">
+      <text class="empty-icon">📦</text>
+      <text class="empty-text">暂无招领信息</text>
+    </view>
+  </view>
+
+  <!-- 发布按钮 -->
+  <view class="publish-btn" bindtap="goPublish">
+    <text>+ 发布信息</text>
+  </view>
+</view>

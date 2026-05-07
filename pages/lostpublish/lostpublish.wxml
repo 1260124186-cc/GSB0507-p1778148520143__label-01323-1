@@ -1,0 +1,105 @@
+<!--
+  失物信息发布 - lostpublish.wxml
+  发布寻物启事或失物招领
+-->
+<view class="container">
+  <!-- 类型选择 -->
+  <view class="type-tabs {{pageLoaded ? 'fade-in' : ''}}">
+    <view 
+      class="type-tab {{currentType === 0 ? 'active' : ''}}"
+      bindtap="switchType"
+      data-type="0"
+    >
+      <text class="tab-icon">🔍</text>
+      <text class="tab-text">寻物启事</text>
+    </view>
+    <view 
+      class="type-tab {{currentType === 1 ? 'active' : ''}}"
+      bindtap="switchType"
+      data-type="1"
+    >
+      <text class="tab-icon">📦</text>
+      <text class="tab-text">失物招领</text>
+    </view>
+  </view>
+
+  <!-- 表单区域 -->
+  <view class="form-section {{pageLoaded ? 'fade-in delay-1' : ''}}">
+    <view class="form-card">
+      <!-- 物品名称 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>
+          <text>物品名称</text>
+        </view>
+        <input 
+          class="form-input" 
+          placeholder="{{currentType === 0 ? '请输入丢失物品名称' : '请输入拾获物品名称'}}"
+          value="{{formData.itemName}}"
+          bindinput="onItemNameInput"
+        />
+      </view>
+
+      <!-- 地点 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>
+          <text>{{currentType === 0 ? '丢失地点' : '拾获地点'}}</text>
+        </view>
+        <picker 
+          mode="selector" 
+          range="{{locationOptions}}"
+          value="{{locationIndex}}"
+          bindchange="onLocationChange"
+        >
+          <view class="form-picker {{locationIndex !== null ? 'selected' : ''}}">
+            <text>{{locationIndex !== null ? locationOptions[locationIndex] : '请选择地点'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 描述 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text>详细描述</text>
+        </view>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请描述物品特征、颜色等信息，便于识别"
+          value="{{formData.description}}"
+          bindinput="onDescInput"
+          maxlength="200"
+        ></textarea>
+      </view>
+
+      <!-- 联系电话 -->
+      <view class="form-item">
+        <view class="form-label">
+          <text class="required">*</text>
+          <text>联系电话</text>
+        </view>
+        <input 
+          class="form-input" 
+          type="number"
+          maxlength="11"
+          placeholder="请输入您的联系电话"
+          value="{{formData.phone}}"
+          bindinput="onPhoneInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section {{pageLoaded ? 'fade-in delay-2' : ''}}">
+    <button 
+      class="submit-btn {{isSubmitting ? 'loading' : ''}}"
+      bindtap="submitForm"
+      disabled="{{isSubmitting}}"
+    >
+      <view wx:if="{{isSubmitting}}" class="loading-spinner"></view>
+      <text>{{isSubmitting ? '发布中...' : '发布信息'}}</text>
+    </button>
+  </view>
+</view>

@@ -1,0 +1,107 @@
+<!--
+  个人中心 - mine.wxml
+  包含：用户信息、校园卡余额、待办事项、功能链接
+-->
+<view class="container">
+  <!-- 用户信息头部 -->
+  <view class="user-header {{pageLoaded ? 'fade-in' : ''}}">
+    <!-- 已登录状态 -->
+    <view wx:if="{{isLoggedIn}}" class="user-info">
+      <view class="user-avatar-placeholder">👤</view>
+      <view class="user-detail">
+        <text class="user-name">{{userInfo.nickName}}</text>
+        <text class="user-id">学号：{{userInfo.studentId}}</text>
+        <text class="user-college">{{userInfo.college}}</text>
+      </view>
+    </view>
+    
+    <!-- 未登录状态 -->
+    <view wx:else class="user-info-unlogin">
+      <view class="user-avatar-placeholder">👤</view>
+      <view class="login-prompt">
+        <text class="login-text">登录后体验更多功能</text>
+        <button class="login-btn-small" bindtap="goLogin">立即登录</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已登录时显示的内容 -->
+  <block wx:if="{{isLoggedIn}}">
+    <!-- 校园卡余额 - 简洁展示 -->
+    <view class="balance-bar {{pageLoaded ? 'fade-in delay-1' : ''}}">
+      <view wx:if="{{isLoading}}" class="balance-loading">
+        <view class="loading-dot"></view>
+        <text>加载中</text>
+      </view>
+      <view wx:else class="balance-row">
+        <text class="balance-label">校园卡余额</text>
+        <text class="balance-value">¥{{userInfo.cardBalance || '0.00'}}</text>
+      </view>
+    </view>
+
+    <!-- 待办事项卡片 - 信息展示功能 -->
+    <view class="card todo-card {{pageLoaded ? 'fade-in delay-2' : ''}}">
+      <view class="card-title">待办事项</view>
+      
+      <!-- 加载动画 -->
+      <view wx:if="{{isLoading}}" class="loading-container">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+      </view>
+      
+      <!-- 待办列表 -->
+      <view wx:else class="todo-list">
+        <view 
+          class="todo-item {{item.done ? 'done' : ''}}"
+          wx:for="{{userInfo.todoList}}"
+          wx:key="id"
+          bindtap="toggleTodoStatus"
+          data-id="{{item.id}}"
+        >
+          <view class="todo-checkbox {{item.done ? 'checked' : ''}}">
+            <text wx:if="{{item.done}}">✓</text>
+          </view>
+          <text class="todo-title">{{item.title}}</text>
+        </view>
+        
+        <!-- 空状态 -->
+        <view wx:if="{{!userInfo.todoList || userInfo.todoList.length === 0}}" class="empty-todo">
+          <text>暂无待办事项</text>
+        </view>
+      </view>
+    </view>
+
+  </block>
+
+  <!-- 设置链接 - 链接跳转功能（题目要求：关于我们、帮助中心） -->
+  <view class="card setting-card {{pageLoaded ? 'fade-in delay-3' : ''}}">
+    <view 
+      class="setting-item"
+      wx:for="{{settingList}}"
+      wx:key="id"
+      bindtap="onLinkTap"
+      data-url="{{item.url}}"
+      data-title="{{item.title}}"
+    >
+      <view class="setting-left">
+        <text class="setting-emoji">{{item.emoji}}</text>
+        <text class="setting-title">{{item.title}}</text>
+      </view>
+      <text class="setting-arrow">›</text>
+    </view>
+    
+    <!-- 退出登录（已登录时显示） -->
+    <view wx:if="{{isLoggedIn}}" class="logout-item" bindtap="doLogout">
+      <view class="setting-left">
+        <text class="setting-emoji">🚪</text>
+        <text class="setting-title logout-text">退出登录</text>
+      </view>
+      <text class="setting-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info {{pageLoaded ? 'fade-in delay-4' : ''}}">
+    <text>校园服务 v1.0.0</text>
+  </view>
+</view>

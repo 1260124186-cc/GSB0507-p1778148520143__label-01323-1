@@ -1,0 +1,108 @@
+<!--
+  报修申请 - repair.wxml
+  报修表单和历史记录
+-->
+<view class="container">
+  <!-- Tab切换 -->
+  <view class="tab-bar {{pageLoaded ? 'fade-in' : ''}}">
+    <view 
+      class="tab-item {{currentTab === 0 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="{{0}}"
+    >
+      <text>提交报修</text>
+    </view>
+    <view 
+      class="tab-item {{currentTab === 1 ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="{{1}}"
+    >
+      <text>我的报修</text>
+      <view class="tab-badge" wx:if="{{repairRecords.length > 0}}">{{repairRecords.length}}</view>
+    </view>
+  </view>
+
+  <!-- 提交报修表单 -->
+  <view class="form-section {{pageLoaded ? 'fade-in delay-1' : ''}}" wx:if="{{currentTab === 0}}">
+    <view class="card">
+      <view class="form-item">
+        <view class="form-label"><text class="required">*</text>报修类型</view>
+        <picker 
+          mode="selector" 
+          range="{{repairTypes}}"
+          value="{{typeIndex}}"
+          bindchange="onTypeChange"
+        >
+          <view class="form-picker {{typeIndex !== null ? 'selected' : ''}}">
+            <text>{{typeIndex !== null ? repairTypes[typeIndex] : '请选择报修类型'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label"><text class="required">*</text>报修位置</view>
+        <input 
+          class="form-input" 
+          placeholder="如：5号楼302室"
+          value="{{formData.location}}"
+          bindinput="onLocationInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label"><text class="required">*</text>问题描述</view>
+        <textarea 
+          class="form-textarea" 
+          placeholder="请详细描述您遇到的问题"
+          value="{{formData.description}}"
+          bindinput="onDescInput"
+          maxlength="200"
+        ></textarea>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label"><text class="required">*</text>联系电话</view>
+        <input 
+          class="form-input" 
+          type="number"
+          maxlength="11"
+          placeholder="请输入您的联系电话"
+          value="{{formData.phone}}"
+          bindinput="onPhoneInput"
+        />
+      </view>
+
+      <button 
+        class="submit-btn {{isSubmitting ? 'loading' : ''}}"
+        bindtap="submitRepairForm"
+        disabled="{{isSubmitting}}"
+      >
+        <view wx:if="{{isSubmitting}}" class="loading-spinner"></view>
+        <text>{{isSubmitting ? '提交中...' : '提交报修'}}</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 我的报修记录 -->
+  <view class="record-section {{pageLoaded ? 'fade-in delay-1' : ''}}" wx:if="{{currentTab === 1}}">
+    <view class="record-list">
+      <view class="record-item" wx:for="{{repairRecords}}" wx:key="id">
+        <view class="record-header">
+          <text class="record-type">{{item.type}}</text>
+          <view class="record-status {{item.status}}">{{item.statusText}}</view>
+        </view>
+        <view class="record-content">
+          <text class="record-location">📍 {{item.location}}</text>
+          <text class="record-desc">{{item.description}}</text>
+          <text class="record-date">提交时间：{{item.date}}</text>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{repairRecords.length === 0}}">
+        <text class="empty-icon">🔧</text>
+        <text class="empty-text">暂无报修记录</text>
+      </view>
+    </view>
+  </view>
+</view>
